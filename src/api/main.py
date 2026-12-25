@@ -210,6 +210,15 @@ def create_app(
         allow_headers=["*"],
     )
 
+    @app.get("/", tags=["System"])
+    def root() -> dict[str, str]:
+        return {
+            "service": "COURT-XP NBA Shot Quality & Expected Points (xP) API",
+            "status": "ok",
+            "health": "/health",
+            "docs": "/docs",
+        }
+
     @app.get("/health", response_model=HealthResponse, tags=["System"])
     def health(request: Request) -> HealthResponse:
         return HealthResponse(

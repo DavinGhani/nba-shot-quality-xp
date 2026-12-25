@@ -4,7 +4,8 @@ FROM python:3.11-slim
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
-    PORT=7860
+    PORT=7860 \
+    NBA_HISTORICAL_CACHE_DB=/tmp/historical_cache.db
 
 # libgomp1 is required by LightGBM on Linux slim images
 RUN apt-get update && apt-get install -y --no-install-recommends \
