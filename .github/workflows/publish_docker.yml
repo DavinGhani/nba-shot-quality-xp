@@ -1,0 +1,68 @@
+name: Publish Backend Docker Image (GHCR)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "Dockerfile"
+      - ".dockerignore"
+      - "requirements.txt"
+      - "src/**"
+      - "models/production/**"
+      - "data/processed/nba_shots.db"
+      - "data/processed/historical_scored.parquet"
+      - ".github/workflows/publish_docker.yml"
+  workflow_dispatch:
+  workflow_call:
+
+concurrency:
+  group: publish-backend-docker
+  cancel-in-progress: false
+
+jobs:
+  build-and-push:
+    name: Build & Push ghcr.io/davinghani/nba-shot-quality-api
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry (GHCR)
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push Docker image (linux/amd64)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64
+          push: true
+          tags: |
+            ghcr.io/davinghani/nba-shot-quality-api:latest
+            ghcr.io/davinghani/nba-shot-quality-api:sha-${{ github.sha }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/DavinGhani/nba-shot-quality-xp
+            org.opencontainers.image.description=COURT-XP NBA Shot Quality & Expected Points (xP) FastAPI Backend
+            org.opencontainers.image.licenses=MIT
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Write image summary
+        run: |
+          {
+            echo "### Backend Docker Image Published"
+            echo "- **Image:** \`ghcr.io/davinghani/nba-shot-quality-api:latest\`"
+            echo "- **Port:** \`7860\`"
+            echo "- **Health Check:** \`GET /health\`"
+          } >> "$GITHUB_STEP_SUMMARY"
