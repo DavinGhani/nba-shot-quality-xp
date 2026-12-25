@@ -166,8 +166,8 @@ cd web && npm run typecheck && npm run lint && npm run build
 | :--- | :--- | :--- | :--- |
 | **Daily ETL Cron** | GitHub Actions (`30 7 * * *` UTC / 14:30 WIB) | [`.github/workflows/daily_update.yml`](.github/workflows/daily_update.yml) | Built-in `GITHUB_TOKEN` (`contents: write`) |
 | **CI Pipeline** | GitHub Actions (`push` / `pull_request`) | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) | None |
-| **Backend API** | **Hugging Face Spaces** (Docker Free, 2 vCPU / 16 GB RAM — auto-created & auto-synced via GitHub Actions) or Render Free | [`Dockerfile`](Dockerfile), [`deploy/huggingface/README.md`](deploy/huggingface/README.md), [`.github/workflows/deploy_hf_space.yml`](.github/workflows/deploy_hf_space.yml), [`render.yaml`](render.yaml) | GitHub Secret `HF_TOKEN` (Write token) + optional Variable `HF_SPACE_ID` (`<user>/nba-shot-quality-api`) |
-| **Frontend Web** | **Cloudflare Workers Static Assets** (Unlimited Free Static Bandwidth · Root Directory: `web`) | [`web/wrangler.jsonc`](web/wrangler.jsonc), [`web/next.config.ts`](web/next.config.ts) (`output: "export"`) | Build Variable `NEXT_PUBLIC_API_BASE_URL=https://<hf-user>-nba-shot-quality-api.hf.space` (Build: `npm run build`, Deploy: `npx wrangler deploy`) |
+| **Backend API** | **Render Free** (`512 MB RAM`, 750h/mo, no credit card, Singapore region — auto-redeploys on daily DB commits; pre-built SQLite cache keeps runtime RAM well under 512 MB) or Koyeb Free / HF Spaces PRO | [`render.yaml`](render.yaml), [`Dockerfile`](Dockerfile) | Auto-configured via `render.yaml` (`PORT=7860`, `/health`, prebuilt `.historical_cache.db`); CORS allows `*.workers.dev` automatically |
+| **Frontend Web** | **Cloudflare Workers Static Assets** (Unlimited Free Static Bandwidth · Root Directory: `web`) | [`web/wrangler.jsonc`](web/wrangler.jsonc), [`web/next.config.ts`](web/next.config.ts) (`output: "export"`) | Build Variable `NEXT_PUBLIC_API_BASE_URL=https://nba-shot-quality-api.onrender.com` (Build: `npm run build`, Deploy: `npx wrangler deploy`) |
 
 ---
 

@@ -138,38 +138,43 @@ def ensure_historical_sqlite_cache(
     """
     Materialisasi file Parquet historis terkompresi (2023-24 s.d. 2025-26) ke cache
     SQLite lokal terindeks jika belum ada atau lebih lama dari file Parquet.
-    File cache tidak perlu di-commit ke GitHub (cukup Parquet <30 MB saja).
+    Mendukung pre-built cache SQLite di dalam Docker image (zero RAM spike saat startup)
+    serta streaming PyArrow batch (25k baris) agar hemat memori (<200 MB).
     """
     src = Path(parquet_path)
+    dst = Path(cache_db_path)
+
+    # Jika cache SQLite pre-built sudah tersedia dan up-to-date (atau Parquet telah dihapus di Docker),
+    # langsung gunakan tanpa memuat ulang Parquet saat startup.
+    if dst.exists() and dst.stat().st_size > 0:
+        if not src.exists() or dst.stat().st_mtime >= src.stat().st_mtime:
+            return dst
+
     if not src.exists():
         return None
-
-    dst = Path(cache_db_path)
-    if dst.exists() and dst.stat().st_mtime >= src.stat().st_mtime and dst.stat().st_size > 0:
-        return dst
 
     dst.parent.mkdir(parents=True, exist_ok=True)
     tmp_dst = dst.with_suffix(".db.tmp")
     if tmp_dst.exists():
         tmp_dst.unlink()
 
-    df = pd.read_parquet(src, columns=list(SHOT_COLUMNS))
+    import pyarrow.parquet as pq
 
     conn = sqlite3.connect(str(tmp_dst), timeout=60.0)
     try:
         conn.execute("PRAGMA journal_mode=OFF;")
         conn.execute("PRAGMA synchronous=OFF;")
-        conn.execute("PRAGMA temp_store=MEMORY;")
-        conn.execute("PRAGMA cache_size=-64000;")
+        conn.execute("PRAGMA temp_store=FILE;")
+        conn.execute("PRAGMA cache_size=-16000;")
 
         # Buat tabel tanpa indeks terlebih dahulu agar bulk insert 657k baris jauh lebih cepat
         table_ddl = SCHEMA_SQL.split("CREATE INDEX")[0]
         conn.executescript(table_ddl)
 
-        chunk_size = 50_000
+        pf = pq.ParquetFile(src)
         with conn:
-            for start in range(0, len(df), chunk_size):
-                chunk = df.iloc[start : start + chunk_size]
+            for batch in pf.iter_batches(batch_size=25_000, columns=list(SHOT_COLUMNS)):
+                chunk = batch.to_pandas()
                 conn.executemany(_UPSERT_SHOTS_SQL, _prepare_shot_records(chunk))
 
         # Bangun seluruh 6 indeks sekaligus setelah insert selesai
@@ -179,6 +184,7 @@ def ensure_historical_sqlite_cache(
         with conn:
             conn.executescript("\n".join(index_lines))
         conn.execute("ANALYZE;")
+        conn.execute("PRAGMA journal_mode=DELETE;")
     finally:
         conn.close()
 

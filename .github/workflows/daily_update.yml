@@ -62,7 +62,7 @@ jobs:
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add data/processed/nba_shots.db
-            git commit -m "chore(data): daily NBA 2026-27 shot update [skip ci]"
+            git commit -m "chore(data): daily NBA 2026-27 shot update"
             git push
             echo "db_updated=true" >> "$GITHUB_OUTPUT"
           else
@@ -70,8 +70,8 @@ jobs:
             echo "db_updated=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Sync updated SQLite database to Hugging Face Spaces (optional)
-        if: ${{ steps.git_push.outputs.db_updated == 'true' }}
+      - name: Sync updated SQLite database to Hugging Face Spaces (opt-in for HF PRO)
+        if: ${{ steps.git_push.outputs.db_updated == 'true' && vars.ENABLE_HF_SYNC == 'true' }}
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           HF_SPACE_ID: ${{ vars.HF_SPACE_ID || secrets.HF_SPACE_ID }}

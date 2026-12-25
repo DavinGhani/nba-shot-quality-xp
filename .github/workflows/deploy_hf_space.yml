@@ -1,18 +1,9 @@
-name: Deploy Backend — Hugging Face Spaces (Docker)
+name: Deploy Backend — Hugging Face Spaces (Optional · HF PRO)
 
+# Catatan: Per kebijakan Hugging Face 2026, Docker Spaces (cpu-basic) memerlukan paket HF PRO.
+# Workflow ini disetel manual (workflow_dispatch) agar tidak gagal saat push biasa.
+# Untuk hosting backend $0/bulan gratis tanpa kartu kredit, gunakan Render Free via render.yaml.
 on:
-  push:
-    branches: [main]
-    paths:
-      - "Dockerfile"
-      - "requirements.txt"
-      - "deploy/huggingface/**"
-      - "src/**"
-      - "models/production/**"
-      - "data/processed/nba_shots.db"
-      - "data/processed/historical_scored.parquet"
-      - "scripts/sync_hf_space.py"
-      - ".github/workflows/deploy_hf_space.yml"
   workflow_dispatch:
     inputs:
       space_id:

@@ -10,9 +10,7 @@ services:
         value: "7860"
       - key: NBA_DB_PATH
         value: data/processed/nba_shots.db
-      - key: NBA_HISTORICAL_PARQUET
-        value: data/processed/historical_scored.parquet
       - key: NBA_HISTORICAL_CACHE_DB
-        value: /tmp/historical_cache.db
+        value: /app/data/processed/.historical_cache.db
       - key: CORS_ORIGINS
         sync: false

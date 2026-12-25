@@ -76,7 +76,7 @@ def _open_readonly_connection(db_path: Path) -> sqlite3.Connection:
     )
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA temp_store=MEMORY;")
-    conn.execute("PRAGMA cache_size=-16000;")
+    conn.execute("PRAGMA cache_size=-8000;")
     return conn
 
 
@@ -182,7 +182,7 @@ def create_app(
             if resolved_hist_parquet is not None
             else None
         )
-        app.state.cache = _MtimeLRUCache(maxsize=256)
+        app.state.cache = _MtimeLRUCache(maxsize=128)
         if engine is not None:
             app.state.engine = engine
         else:
