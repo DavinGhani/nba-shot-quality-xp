@@ -1,0 +1,77 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #f8f7f4;
+  --bg-surface: #ffffff;
+  --bg-inset: #f2f0ea;
+  --border-subtle: #e5e2dc;
+  --border-strong: #cbd5e1;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --nba-orange: #ea580c;
+  --nba-navy: #1d4ed8;
+  --semantic-positive: #059669;
+  --semantic-negative: #dc2626;
+  --semantic-xp: #d97706;
+  --hardwood-base: #f5e6cc;
+  --hardwood-grain: #ebd6b3;
+}
+
+@theme inline {
+  --font-sans: var(--font-jakarta), var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle editorial paper-to-hardwood warm ambience */
+.arena-backdrop {
+  background-image:
+    radial-gradient(900px 380px at 85% -60px, rgba(234, 88, 12, 0.06), transparent 65%),
+    radial-gradient(700px 320px at 10% -40px, rgba(29, 78, 216, 0.05), transparent 60%);
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f2f0ea;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #d6d3cb;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #a8a29e;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

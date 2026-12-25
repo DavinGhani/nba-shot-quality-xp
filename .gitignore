@@ -1,0 +1,39 @@
+# Python & ML artifacts
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.venv/
+catboost_info/
+*.log
+
+# Environment secrets
+.env
+.env.local
+.env.*.local
+
+# Local raw data & runtime SQLite cache
+# Tracked production data (<30 MB each): data/processed/nba_shots.db & data/processed/historical_scored.parquet
+data/raw/
+data/processed/.historical_cache.db
+data/processed/.historical_cache.db.tmp
+data/processed/*.db-wal
+data/processed/*.db-shm
+
+# Next.js frontend
+web/node_modules/
+web/.next/
+web/out/
+web/.vercel/
+*.tsbuildinfo
+
+# Internal planning & agent docs (kept local, excluded from public repo)
+AGENTS.md
+BRAND.md
+design.md
+prd.md
+web/public/brand.md
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
