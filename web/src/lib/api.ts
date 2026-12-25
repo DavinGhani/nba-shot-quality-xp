@@ -7,16 +7,32 @@ import type {
   TeamsSummaryResponse,
 } from "./types";
 
-export const API_BASE_URL = (
-  process.env.NEXT_PUBLIC_API_BASE_URL || "http://127.0.0.1:8000"
-).replace(/\/$/, "");
+const DEFAULT_LOCAL_API_URL = "http://127.0.0.1:8000";
+const DEFAULT_PROD_API_URL = "https://nba-shot-quality-api-production.up.railway.app";
+
+export function getApiBaseUrl(): string {
+  const configured = process.env.NEXT_PUBLIC_API_BASE_URL?.trim();
+  if (configured) {
+    return configured.replace(/\/$/, "");
+  }
+  if (
+    typeof window !== "undefined" &&
+    window.location.hostname !== "localhost" &&
+    window.location.hostname !== "127.0.0.1"
+  ) {
+    return DEFAULT_PROD_API_URL;
+  }
+  return DEFAULT_LOCAL_API_URL;
+}
+
+export const API_BASE_URL = getApiBaseUrl();
 
 async function apiGet<T>(
   path: string,
   params?: Record<string, string | number | boolean | undefined | null>,
   signal?: AbortSignal,
 ): Promise<T> {
-  const url = new URL(`${API_BASE_URL}${path}`);
+  const url = new URL(`${getApiBaseUrl()}${path}`);
   if (params) {
     for (const [k, v] of Object.entries(params)) {
       if (v !== undefined && v !== null && v !== "") {

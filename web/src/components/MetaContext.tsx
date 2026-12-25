@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { API_BASE_URL, getMeta } from "@/lib/api";
+import { getApiBaseUrl, getMeta } from "@/lib/api";
 import type { MetaResponse } from "@/lib/types";
 
 interface MetaContextValue {
@@ -35,8 +35,8 @@ export function MetaProvider({ children }: { children: React.ReactNode }) {
       })
       .catch((err: unknown) => {
         if (err instanceof DOMException && err.name === "AbortError") return;
-        const msg = err instanceof Error ? err.message : "Gagal memuat metadata API";
-        setError(`${msg} (API: ${API_BASE_URL})`);
+        const msg = err instanceof Error ? err.message : "Failed to load API metadata";
+        setError(`${msg} (API: ${getApiBaseUrl()})`);
         setLoading(false);
       });
   }, []);

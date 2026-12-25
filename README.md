@@ -6,6 +6,11 @@
 ![Models](https://img.shields.io/badge/Ensemble-CatBoost%20%2B%20LightGBM-EA580C)
 ![Tests](https://img.shields.io/badge/pytest-15%2F15%20passed-059669)
 ![Cost](https://img.shields.io/badge/Infrastructure-%240%2Fmonth-1D4ED8)
+[![Live Demo](https://img.shields.io/badge/Live%20App-Cloudflare%20Workers-F38020?logo=cloudflare&logoColor=white)](https://nba-shot-quality-xp.davinghani-portofolio.workers.dev/)
+[![Live API](https://img.shields.io/badge/Live%20API-Railway%20FastAPI-0B0D0E?logo=railway&logoColor=white)](https://nba-shot-quality-api-production.up.railway.app/docs)
+
+> **Live Web App:** https://nba-shot-quality-xp.davinghani-portofolio.workers.dev/  
+> **Live API Swagger Docs:** https://nba-shot-quality-api-production.up.railway.app/docs
 
 An end-to-end Machine Learning & Sports Analytics platform covering **4 NBA Regular Seasons (`2023–24` to `2026–27`, `736,319` scored shots)** that separates **Shot Selection** (`xFG%`, `Avg xP`) from **Shot Making** (`Actual FG% − xFG%`, `Points Added`), explains every single shot via **on-demand 4-factor SHAP attribution**, and auto-updates daily from NBA Live CDN at **\$0/month**.
 
@@ -166,8 +171,8 @@ cd web && npm run typecheck && npm run lint && npm run build
 | :--- | :--- | :--- | :--- |
 | **Daily ETL Cron** | GitHub Actions (`30 7 * * *` UTC / 14:30 WIB) | [`.github/workflows/daily_update.yml`](.github/workflows/daily_update.yml) | Built-in `GITHUB_TOKEN` (`contents: write`) |
 | **CI Pipeline** | GitHub Actions (`push` / `pull_request`) | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) | None |
-| **Backend API** | **ClawCloud Run** (\$5/mo free credit forever via GitHub > 180d, no credit card) or **Railway** / **Render** — auto-published to GHCR (`ghcr.io/davinghani/nba-shot-quality-api:latest`, port `7860`, runtime RAM ~278 MB) | [`Dockerfile`](Dockerfile), [`.github/workflows/publish_docker.yml`](.github/workflows/publish_docker.yml), [`render.yaml`](render.yaml) | Zero secrets needed (built-in `GITHUB_TOKEN`); CORS allows `*.workers.dev` automatically |
-| **Frontend Web** | **Cloudflare Workers Static Assets** (Unlimited Free Static Bandwidth · Root Directory: `web`) | [`web/wrangler.jsonc`](web/wrangler.jsonc), [`web/next.config.ts`](web/next.config.ts) (`output: "export"`) | Build Variable `NEXT_PUBLIC_API_BASE_URL=https://<your-backend-url>` (Build: `npm run build`, Deploy: `npx wrangler deploy`) |
+| **Backend API** | **Railway** (Docker, Singapore edge `sin1`, runtime RAM ~278 MB, live at `https://nba-shot-quality-api-production.up.railway.app`) — also auto-published to GHCR (`ghcr.io/davinghani/nba-shot-quality-api:latest`) | [`Dockerfile`](Dockerfile), [`.github/workflows/publish_docker.yml`](.github/workflows/publish_docker.yml) | Zero secrets needed; pre-built SQLite cache in Docker; CORS allows `*.workers.dev` automatically |
+| **Frontend Web** | **Cloudflare Workers Static Assets** (Unlimited Free Static Bandwidth · Root Directory: `web`, live at `https://nba-shot-quality-xp.davinghani-portofolio.workers.dev/`) | [`web/wrangler.jsonc`](web/wrangler.jsonc), [`web/next.config.ts`](web/next.config.ts) (`output: "export"`) | Build Variable `NEXT_PUBLIC_API_BASE_URL=https://nba-shot-quality-api-production.up.railway.app` (Build: `npm run build`, Deploy: `npx wrangler deploy`) |
 
 ---
 

@@ -60,5 +60,5 @@ jobs:
 
       - name: Production build
         env:
-          NEXT_PUBLIC_API_BASE_URL: https://example-nba-xp-api.hf.space
+          NEXT_PUBLIC_API_BASE_URL: https://nba-shot-quality-api-production.up.railway.app
         run: npm run build
