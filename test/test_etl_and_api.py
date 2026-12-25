@@ -907,3 +907,42 @@ def test_api_multi_season_hybrid_routing(engine: ShotQualityEngine):
         assert abs(grp_sum - exp_24["total_delta_pp"]) <= 0.1
         assert abs(exp_24["xfg_pct"] - exp_24["shot"]["xfg_prob"] * 100.0) <= 0.03
 
+
+def test_hf_space_bundle_staging_and_url_formatting(tmp_path: Path, seeded_api_client: TestClient):
+    """Verifikasi endpoint root '/' untuk Docker health probe dan staging bundle Hugging Face Spaces."""
+    root_res = seeded_api_client.get("/")
+    assert root_res.status_code == 200
+    assert root_res.json()["status"] == "ok"
+
+    from scripts.sync_hf_space import format_hf_space_url, stage_hf_space_bundle
+
+    assert format_hf_space_url("DavinGhani/nba-shot-quality-api") == "https://davinghani-nba-shot-quality-api.hf.space"
+    assert format_hf_space_url("My_User/NBA.XP_Api") == "https://my-user-nba-xp-api.hf.space"
+    with pytest.raises(ValueError):
+        format_hf_space_url("invalid-space-id")
+
+    repo_root = Path(__file__).resolve().parent.parent
+    staged = stage_hf_space_bundle(repo_root, tmp_path / "hf_stage")
+    staged_set = set(staged)
+
+    # Artefak produksi wajib hadir
+    assert "README.md" in staged_set
+    assert "Dockerfile" in staged_set
+    assert "requirements.txt" in staged_set
+    assert "data/processed/nba_shots.db" in staged_set
+    assert "data/processed/historical_scored.parquet" in staged_set
+    assert "models/production/model_manifest.json" in staged_set
+    assert "src/api/main.py" in staged_set
+
+    # README Space wajib memakai YAML frontmatter sdk: docker & app_port: 7860
+    space_readme = (tmp_path / "hf_stage" / "README.md").read_text(encoding="utf-8")
+    assert space_readme.startswith("---")
+    assert "sdk: docker" in space_readme
+    assert "app_port: 7860" in space_readme
+
+    # Pastikan file internal & frontend tidak pernah bocor ke bundle backend HF Space
+    for forbidden in ("AGENTS.md", "BRAND.md", "design.md", "prd.md"):
+        assert forbidden not in staged_set
+    assert not any(p.startswith("web/") or p.startswith("test/") for p in staged)
+
+

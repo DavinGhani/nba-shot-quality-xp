@@ -1,0 +1,80 @@
+name: Deploy Backend — Hugging Face Spaces (Docker)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "Dockerfile"
+      - "requirements.txt"
+      - "deploy/huggingface/**"
+      - "src/**"
+      - "models/production/**"
+      - "data/processed/nba_shots.db"
+      - "data/processed/historical_scored.parquet"
+      - "scripts/sync_hf_space.py"
+      - ".github/workflows/deploy_hf_space.yml"
+  workflow_dispatch:
+    inputs:
+      space_id:
+        description: "Opsional override HF Space ID (mis. username/nba-shot-quality-api)"
+        required: false
+        default: ""
+        type: string
+
+concurrency:
+  group: deploy-hf-space
+  cancel-in-progress: false
+
+jobs:
+  sync-huggingface-space:
+    name: Sync FastAPI Backend to Hugging Face Spaces
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check HF_TOKEN configuration
+        id: check_token
+        env:
+          HAS_HF_TOKEN: ${{ secrets.HF_TOKEN != '' }}
+        run: |
+          if [ "$HAS_HF_TOKEN" = "true" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "HF_TOKEN belum dikonfigurasi di GitHub Secrets. Skip sync Hugging Face Space dengan aman."
+          fi
+
+      - name: Setup Python 3.11
+        if: ${{ steps.check_token.outputs.configured == 'true' }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install huggingface_hub
+        if: ${{ steps.check_token.outputs.configured == 'true' }}
+        run: python -m pip install --upgrade "huggingface_hub>=0.24.0"
+
+      - name: Sync backend Docker bundle to Hugging Face Spaces
+        id: sync
+        if: ${{ steps.check_token.outputs.configured == 'true' }}
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_SPACE_ID: ${{ github.event.inputs.space_id || vars.HF_SPACE_ID || secrets.HF_SPACE_ID }}
+        run: |
+          python scripts/sync_hf_space.py \
+            --commit-message "deploy: sync from github (${{ github.sha }})"
+
+      - name: Write deployment summary
+        if: ${{ steps.check_token.outputs.configured == 'true' }}
+        run: |
+          {
+            echo "### Hugging Face Spaces Backend Deployed"
+            echo "- **Space ID:** \`${{ steps.sync.outputs.space_id }}\`"
+            echo "- **Space Page:** ${{ steps.sync.outputs.hub_url }}"
+            echo "- **Live API Base URL (for Cloudflare \`NEXT_PUBLIC_API_BASE_URL\`):** \`${{ steps.sync.outputs.api_base_url }}\`"
+            echo "- **Health Probe:** ${{ steps.sync.outputs.api_base_url }}/health"
+            echo "- **Swagger Docs:** ${{ steps.sync.outputs.api_base_url }}/docs"
+          } >> "$GITHUB_STEP_SUMMARY"
